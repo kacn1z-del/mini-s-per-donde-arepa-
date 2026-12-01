@@ -201,11 +201,21 @@ export function usePolling(traer, deps, ms = 4000) {
       }
     }
 
+    // No se gastan lecturas mientras la pestaña está oculta; al volver se actualiza
+    const visible = () => typeof document === "undefined" || document.visibilityState !== "hidden";
+    const alVolver = () => {
+      if (visible()) correr();
+    };
+
     correr();
-    const intervalo = setInterval(correr, ms);
+    const intervalo = setInterval(() => {
+      if (visible()) correr();
+    }, ms);
+    document.addEventListener("visibilitychange", alVolver);
     return () => {
       vivo = false;
       clearInterval(intervalo);
+      document.removeEventListener("visibilitychange", alVolver);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, version]);
