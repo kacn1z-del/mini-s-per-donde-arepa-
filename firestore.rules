@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function perfil() {
+      return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data;
+    }
+    function esStaff() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && perfil().activo == true;
+    }
+    function esAdmin() {
+      return esStaff() && perfil().rol == 'admin';
+    }
+    // El personal solo puede cambiar stockActual (descuentos por venta y compras)
+    function soloStock() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stockActual']);
+    }
+
+    match /staff/{uid} {
+      // El personal ve la lista de empleados (para fichar); solo admin escribe
+      allow read: if esStaff();
+      allow write: if esAdmin();
+    }
+
+    match /productos/{id} {
+      allow read: if esStaff();
+      allow create, delete: if esAdmin();
+      allow update: if esAdmin() || (esStaff() && soloStock());
+    }
+
+    match /salones/{id} {
+      allow read: if esStaff();
+      allow write: if esAdmin();
+    }
+
+    match /observaciones/{id} {
+      allow read: if esStaff();
+      allow write: if esAdmin();
+    }
+
+    match /mesas/{id} {
+      allow read, write: if esStaff();
+    }
+
+    // Pedidos: el personal los crea y edita; solo admin los borra (Mantenimiento)
+    match /pedidos/{id} {
+      allow read, create, update: if esStaff();
+      allow delete: if esAdmin();
+    }
+
+    // Configuración del negocio (tickets y correos): el personal lee; solo admin escribe
+    match /configuracion/{id} {
+      allow read: if esStaff();
+      allow write: if esAdmin();
+    }
+
+    // Reservas: el personal las crea, lee y cancela (update)
+    match /reservas/{id} {
+      allow read, create, update: if esStaff();
+    }
+
+    match /movimientos/{id} {
+      allow read, create: if esStaff();
+    }
+
+    // Empleados que fichan (no son usuarios de login): el personal los ve; solo admin los edita
+    match /empleados/{id} {
+      allow read: if esStaff();
+      allow write: if esAdmin();
+    }
+
+    // Fichajes de entrada y salida: el personal registra y consulta; nadie borra
+    match /fichajes/{id} {
+      allow read, create: if esStaff();
+    }
+
+    // Observaciones de empleados: el personal registra y consulta; nadie borra
+    match /observacionesEmpleado/{id} {
+      allow read, create: if esStaff();
+    }
+
+    // Observaciones del director: solo admin
+    match /observacionesDirector/{id} {
+      allow read, create: if esAdmin();
+    }
+
+    // Cajas: el personal las ve y elige la suya; solo admin las crea o cambia
+    match /cajas/{id} {
+      allow read: if esStaff();
+      allow write: if esAdmin();
+    }
+
+    // Turnos: el cajero abre y cierra su turno; nadie borra
+    match /turnos/{id} {
+      allow read, create, update: if esStaff();
+    }
+
+    match /cierres/{id} {
+      allow read, create: if esStaff();
+    }
+
+    // Facturación electrónica: contadores de consecutivos que reservan las cajas al facturar
+    match /facturacion/{id} {
+      allow read, create, update: if esStaff();
+    }
+
+    // Compras: el personal registra; solo admin puede anular (update). Nadie borra.
+    match /compras/{id} {
+      allow read, create: if esStaff();
+      allow update: if esAdmin();
+    }
+  }
+}
