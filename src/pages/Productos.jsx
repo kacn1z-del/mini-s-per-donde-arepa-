@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { actualizar, ahora, confirmar, consultar, crear, nuevoIdDoc, usePolling } from "../lib/api.js";
+import { actualizar, ahora, confirmar, crear, nuevoIdDoc } from "../lib/api.js";
 import { COLORES_PRODUCTO, TARIFAS_IMPUESTO, TIPO_PRODUCTO } from "../lib/constants.js";
 import { colones } from "../lib/format.js";
+import { useProductos } from "../lib/productos.js";
 
 const FORM_VACIO = {
   nombre: "",
@@ -23,8 +24,10 @@ export default function Productos() {
   const [editandoId, setEditandoId] = useState(null);
   const [msg, setMsg] = useState("");
 
-  const productosQ = usePolling(() => consultar("productos", { orden: [["posicion"]] }), [], 15000);
-  const productos = productosQ.datos || [];
+  const productosQ = useProductos();
+  const productos = [...(productosQ.datos || [])].sort(
+    (a, b) => (Number(a.posicion) || 0) - (Number(b.posicion) || 0) || String(a.nombre || "").localeCompare(String(b.nombre || ""))
+  );
 
   const bajoMinimo = productos.filter(
     (p) =>
@@ -88,10 +91,10 @@ export default function Productos() {
     };
     try {
       if (editandoId) {
-        await confirmar([actualizar("productos", editandoId, data)]);
+        await confirmar([actualizar("productos", editandoId, { ...data, actualizadoEn: ahora() })]);
       } else {
         await confirmar([
-          crear("productos", nuevoIdDoc(), { ...data, activo: true, creadoEn: ahora() }),
+          crear("productos", nuevoIdDoc(), { ...data, activo: true, creadoEn: ahora(), actualizadoEn: ahora() }),
         ]);
       }
       setMsg("Producto guardado.");
@@ -104,7 +107,7 @@ export default function Productos() {
 
   async function toggleActivo(p) {
     try {
-      await confirmar([actualizar("productos", p.id, { activo: !(p.activo !== false) })]);
+      await confirmar([actualizar("productos", p.id, { activo: !(p.activo !== false), actualizadoEn: ahora() })]);
       productosQ.recargar();
     } catch (err) {
       setMsg("Error: " + err.message);
