@@ -41,15 +41,16 @@ export default function Caja({ staff }) {
   const [ocupado, setOcupado] = useState(false);
   const [verCierre, setVerCierre] = useState(false);
 
-  const cajasQ = usePolling(() => consultar("cajas", { orden: [["numero"]] }), [], 60000);
+  const cajasQ = usePolling(() => consultar("cajas", { orden: [["numero"]] }), [], 5 * 60 * 1000);
   const todasCajas = cajasQ.datos || [];
   const cajas = todasCajas.filter((c) => c.activa !== false);
   const caja = cajas.find((c) => c.id === cajaId) || null;
 
+  // Solo los turnos abiertos (antes se leían los últimos 200 cada 15 segundos)
   const turnosQ = usePolling(
-    () => consultar("turnos", { orden: [["abiertoEn", "desc"]], limite: 200 }),
+    () => consultar("turnos", { where: [["estado", "==", "abierto"]] }),
     [],
-    15000
+    2 * 60 * 1000
   );
   const turno = caja
     ? (turnosQ.datos || []).find((t) => t.cajaId === caja.id && t.estado === "abierto") || null
@@ -57,15 +58,16 @@ export default function Caja({ staff }) {
   const inicioTurno = turno?.abiertoEn instanceof Date ? turno.abiertoEn : null;
   const claveInicio = inicioTurno ? inicioTurno.getTime() : 0;
 
-  // Solo pedidos cobrados desde que abrió el turno
+  // Las ventas del turno se leen solo en el cierre: leerlas todo el día gastaba la cuota de Firestore
   const pedidosQ = usePolling(
     async () => {
-      if (!inicioTurno) return [];
+      if (!inicioTurno || !verCierre) return null;
       return consultar("pedidos", { where: [["cobradoEn", ">=", inicioTurno]] });
     },
-    [claveInicio],
-    20000
+    [claveInicio, verCierre],
+    2 * 60 * 1000
   );
+  const cargandoVentas = verCierre && pedidosQ.datos === null;
 
   const ventas = useMemo(() => {
     const porMetodo = Object.fromEntries(METODOS_PAGO.map((m) => [m.id, 0]));
@@ -179,6 +181,7 @@ export default function Caja({ staff }) {
     setError("");
     setMensaje("");
     if (!turno || !caja) return;
+    if (pedidosQ.datos === null) return setError("Esperá a que carguen las ventas del turno.");
     if (!confirm(`¿Cerrar la ${caja.nombre}? Se guardará el conteo de este turno.`)) return;
 
     setOcupado(true);
@@ -277,18 +280,24 @@ export default function Caja({ staff }) {
             <p>Cajero: <strong>{turno.empleadoNombre || "—"}</strong></p>
             <p>Abierto: <strong>{turno.abiertoEn.toLocaleString("es-CR")}</strong></p>
             <p>Fondo inicial: <strong>{colones(fondoInicial)}</strong></p>
-            <p>Ventas cobradas: <strong>{ventas.cantidad}</strong></p>
-            <p>Total vendido: <strong>{colones(ventas.totalVentas)}</strong></p>
-            <table className="tabla">
-              <tbody>
-                {METODOS_PAGO.map((m) => (
-                  <tr key={m.id}>
-                    <td>{m.label}</td>
-                    <td>{colones(ventas.porMetodo[m.id])}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {verCierre && cargandoVentas && <p className="cargando">Cargando las ventas del turno...</p>}
+            {verCierre && pedidosQ.error && <p className="error">{pedidosQ.error}</p>}
+            {verCierre && !cargandoVentas && (
+              <>
+                <p>Ventas cobradas: <strong>{ventas.cantidad}</strong></p>
+                <p>Total vendido: <strong>{colones(ventas.totalVentas)}</strong></p>
+                <table className="tabla">
+                  <tbody>
+                    {METODOS_PAGO.map((m) => (
+                      <tr key={m.id}>
+                        <td>{m.label}</td>
+                        <td>{colones(ventas.porMetodo[m.id])}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
             {!verCierre && (
               <button className="btn bloque" onClick={() => setVerCierre(true)}>
                 Ir al cierre de caja
@@ -339,7 +348,7 @@ export default function Caja({ staff }) {
               <small>Las ventas se registran en colones, así que aquí no se compara la diferencia.</small>
             )}
 
-            <button className="btn peligro bloque" disabled={ocupado} onClick={cerrarTurno}>
+            <button className="btn peligro bloque" disabled={ocupado || cargandoVentas || !!pedidosQ.error} onClick={cerrarTurno}>
               {ocupado ? "Guardando..." : `Cerrar ${caja.nombre}`}
             </button>
             <button className="btn bloque" disabled={ocupado} onClick={() => setVerCierre(false)}>
