@@ -40,7 +40,7 @@ export default function Usuarios({ staff }) {
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
 
-  const usuariosQ = usePolling(() => consultar("staff"), [], 30000);
+  const usuariosQ = usePolling(() => consultar("staff"), [], 5 * 60 * 1000);
   const usuarios = [...(usuariosQ.datos || [])].sort((a, b) =>
     String(a.nombre || a.email || "").localeCompare(String(b.nombre || b.email || ""))
   );
