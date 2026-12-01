@@ -8,7 +8,7 @@ export default function Resumen() {
   const cobradosQ = usePolling(
     () => consultar("pedidos", { where: [["cobradoEn", ">=", inicioDelDia()]] }),
     [],
-    20000
+    5 * 60 * 1000
   );
 
   const stats = useMemo(() => {
