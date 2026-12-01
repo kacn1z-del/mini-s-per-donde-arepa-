@@ -50,7 +50,7 @@ export default function Facturacion() {
   const ventasQ = usePolling(
     () => consultar("pedidos", { where: [["cobradoEn", ">=", new Date(desde + "T00:00:00")]] }),
     [desde],
-    30000
+    2 * 60 * 1000
   );
 
   // Solo cuentan las ventas desde que se encendió la facturación
