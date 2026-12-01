@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { actualizar, ahora, confirmar, consultar, crear, incremento, leerDoc, nuevoIdDoc, usePolling } from "../lib/api.js";
+import { actualizar, ahora, confirmar, crear, incremento, leerDoc, nuevoIdDoc, usePolling } from "../lib/api.js";
 import { emitirComprobante, errorCedula, TIPOS_CEDULA } from "../lib/facturacion.js";
+import { useProductos } from "../lib/productos.js";
 import { ESTADO_PEDIDO, METODOS_PAGO } from "../lib/constants.js";
 import { colones, nuevoId } from "../lib/format.js";
 import Ticket, { subtotalItem, textoCantidad } from "./Ticket.jsx";
@@ -50,10 +51,10 @@ export default function Venta({ caja, turno, staff, onVendido }) {
   const temporizador = useRef(null);
 
   // ¿Está encendida la facturación electrónica? (la enciende el admin en Facturación)
-  const facturacionQ = usePolling(() => leerDoc("configuracion", "facturacion"), [], 60000);
+  const facturacionQ = usePolling(() => leerDoc("configuracion", "facturacion"), [], 5 * 60 * 1000);
   const facturacionActiva = !!facturacionQ.datos?.activa;
 
-  const productosQ = usePolling(() => consultar("productos", { orden: [["nombre"]] }), [], 30000);
+  const productosQ = useProductos();
   const productos = useMemo(
     () => (productosQ.datos || []).filter((p) => p.activo !== false),
     [productosQ.datos]
@@ -315,7 +316,7 @@ export default function Venta({ caja, turno, staff, onVendido }) {
     for (const [productoId, cantidad] of Object.entries(porProducto)) {
       const descuento = Math.round(cantidad * 1000) / 1000;
       escrituras.push(
-        actualizar("productos", productoId, { stockActual: incremento(-descuento) }),
+        actualizar("productos", productoId, { stockActual: incremento(-descuento), actualizadoEn: ahora() }),
         crear("movimientos", nuevoIdDoc(), {
           productoId,
           cantidad: -descuento,
