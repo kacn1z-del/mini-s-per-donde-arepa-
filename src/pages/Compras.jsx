@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { actualizar, ahora, confirmar, consultar, crear, incremento, nuevoIdDoc, usePolling } from "../lib/api.js";
 import { ROL } from "../lib/constants.js";
+import { useProductos } from "../lib/productos.js";
 import { colones } from "../lib/format.js";
 
 const ESTADO = { REGISTRADA: "registrada", ANULADA: "anulada" };
@@ -16,11 +17,11 @@ export default function Compras({ staff }) {
   const [msg, setMsg] = useState("");
   const [guardando, setGuardando] = useState(false);
 
-  const productosQ = usePolling(() => consultar("productos", { orden: [["posicion"]] }), [], 30000);
+  const productosQ = useProductos();
   const comprasQ = usePolling(
     () => consultar("compras", { orden: [["creadoEn", "desc"]], limite: 50 }),
     [],
-    15000
+    5 * 60 * 1000
   );
 
   const productos = (productosQ.datos || []).filter((p) => p.activo !== false);
@@ -89,7 +90,7 @@ export default function Compras({ staff }) {
 
       for (const it of items) {
         escrituras.push(
-          actualizar("productos", it.productoId, { stockActual: incremento(it.cantidad) })
+          actualizar("productos", it.productoId, { stockActual: incremento(it.cantidad), actualizadoEn: ahora() })
         );
         escrituras.push(
           crear("movimientos", nuevoIdDoc(), {
@@ -138,7 +139,7 @@ export default function Compras({ staff }) {
 
       for (const it of compra.items || []) {
         escrituras.push(
-          actualizar("productos", it.productoId, { stockActual: incremento(-it.cantidad) })
+          actualizar("productos", it.productoId, { stockActual: incremento(-it.cantidad), actualizadoEn: ahora() })
         );
         escrituras.push(
           crear("movimientos", nuevoIdDoc(), {
