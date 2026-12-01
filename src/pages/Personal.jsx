@@ -31,7 +31,7 @@ export default function Personal({ staff }) {
   const fichajesQ = usePolling(
     () => consultar("fichajes", { orden: [["fecha", "desc"]], limite: 100 }),
     [],
-    15000
+    5 * 60 * 1000
   );
 
   const todos = empleadosQ.datos || [];
