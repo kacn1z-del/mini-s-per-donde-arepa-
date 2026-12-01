@@ -210,7 +210,7 @@ function ObservacionesVer({ coleccion, empleadosQ }) {
   const obsQ = usePolling(
     () => consultar(coleccion, { orden: [["creadoEn", "desc"]], limite: 200 }),
     [coleccion],
-    20000
+    5 * 60 * 1000
   );
   const lista = (obsQ.datos || []).filter((o) => !empleadoId || o.empleadoId === empleadoId);
 
