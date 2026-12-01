@@ -10,6 +10,7 @@ import {
   usePolling,
 } from "../lib/api.js";
 import { CATALOGO_BASE } from "../lib/catalogoBase.js";
+import { useProductos } from "../lib/productos.js";
 import { COLORES_PRODUCTO, TARIFAS_IMPUESTO, TIPO_PRODUCTO } from "../lib/constants.js";
 import { colones, horaCorta } from "../lib/format.js";
 
@@ -48,11 +49,11 @@ export default function Inventario({ staff }) {
   const [error, setError] = useState("");
   const buscador = useRef(null);
 
-  const productosQ = usePolling(() => consultar("productos", { orden: [["nombre"]] }), [], 20000);
+  const productosQ = useProductos();
   const movimientosQ = usePolling(
     () => consultar("movimientos", { orden: [["fecha", "desc"]], limite: 30 }),
     [],
-    30000
+    2 * 60 * 1000
   );
 
   const productos = (productosQ.datos || []).filter((p) => p.activo !== false);
@@ -192,6 +193,7 @@ export default function Inventario({ staff }) {
       nombre,
       categoria: edicion.categoria.trim() || "Otros",
       unidad: edicion.unidad.trim() || "Unidades",
+      actualizadoEn: ahora(),
       codigoBarras: codigo,
       precio,
       stockMinimo: minimo,
@@ -241,7 +243,7 @@ export default function Inventario({ staff }) {
     if (!confirm(`¿Desactivar "${seleccionado.nombre}"? Se puede volver a activar en Productos.`)) return;
     setGuardando(true);
     try {
-      await confirmar([actualizar("productos", seleccionado.id, { activo: false })]);
+      await confirmar([actualizar("productos", seleccionado.id, { activo: false, actualizadoEn: ahora() })]);
       setMensaje(`"${seleccionado.nombre}" quedó desactivado.`);
       setSeleccionadoId(null);
       productosQ.recargar();
@@ -292,6 +294,7 @@ export default function Inventario({ staff }) {
               controlaStock: true,
               activo: true,
               creadoEn: ahora(),
+              actualizadoEn: ahora(),
             })
           )
         );
@@ -320,7 +323,7 @@ export default function Inventario({ staff }) {
     setGuardando(true);
     try {
       // El producto empieza a controlar stock en cuanto se le registra inventario
-      const cambiosProducto = { stockActual: incremento(cambio) };
+      const cambiosProducto = { stockActual: incremento(cambio), actualizadoEn: ahora() };
       if (!seleccionado.controlaStock) cambiosProducto.controlaStock = true;
 
       await confirmar([
@@ -377,6 +380,7 @@ export default function Inventario({ staff }) {
           controlaStock: true,
           activo: true,
           creadoEn: ahora(),
+          actualizadoEn: ahora(),
         }),
       ];
       if (stockInicial !== 0) {
@@ -631,7 +635,10 @@ export default function Inventario({ staff }) {
       )}
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Existencias ({visibles.length})</h3>
+        <div className="item-linea">
+          <h3 style={{ marginTop: 0 }}>Existencias ({visibles.length})</h3>
+          <button className="btn" onClick={() => productosQ.recargarTodo()}>Actualizar lista</button>
+        </div>
         {productosQ.error && <p className="error">{productosQ.error}</p>}
         {productosQ.datos && visibles.length === 0 && <p>No hay productos con ese filtro.</p>}
         {visibles.length > 0 && (
