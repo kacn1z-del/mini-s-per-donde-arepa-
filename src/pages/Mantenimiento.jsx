@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { borrar, confirmar, consultar } from "../lib/api.js";
 import { ESTADO_PEDIDO } from "../lib/constants.js";
+import LimpiezaProductos from "../components/LimpiezaProductos.jsx";
 
 // Colecciones que entran en el respaldo
 const COLECCIONES = [
@@ -116,7 +117,7 @@ export default function Mantenimiento() {
     <section className="stack">
       <div>
         <h2>Mantenimiento</h2>
-        <p>Respaldo de datos y limpieza de ventas viejas. Solo administrador.</p>
+        <p>Respaldo de datos, limpieza de ventas viejas y de productos. Solo administrador.</p>
       </div>
 
       <div className="card">
@@ -149,6 +150,8 @@ export default function Mantenimiento() {
           </>
         )}
       </div>
+
+      <LimpiezaProductos respaldoHecho={respaldoHecho} />
 
       {error && <p className="error">{error}</p>}
       {mensaje && <p>{mensaje}</p>}
