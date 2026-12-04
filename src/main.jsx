@@ -1,6 +1,15 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
+import Instalar from "./components/Instalar.jsx";
+
+// App instalable: el service worker guarda la app para que abra rápido.
+// Solo en producción, para no guardar versiones viejas mientras se prueba.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((e) => console.error("No se pudo activar la app instalable", e));
+  });
+}
 
 const REQUERIDAS = [
   "VITE_FIREBASE_API_KEY",
@@ -81,6 +90,7 @@ if (faltan.length) {
         <React.StrictMode>
           <ErrorLimite>
             <App />
+            <Instalar />
           </ErrorLimite>
         </React.StrictMode>
       );
