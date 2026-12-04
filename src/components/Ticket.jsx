@@ -21,6 +21,14 @@ const ESTILOS = `
 .ticket-imprimible .detalle { font-size: 11px; }
 .ticket-imprimible .clave { font-size: 10px; word-break: break-all; }
 .ticket-imprimible hr { border: none; border-top: 1px dashed #000; margin: 6px 0; }
+.ticket-imprimible .ticket-logo {
+  display: block;
+  width: 40mm;
+  max-width: 60%;
+  height: auto;
+  margin: 0 auto 4px;
+}
+.ticket-imprimible .ticket-logo-termica { display: none; }
 @media print {
   body * { visibility: hidden; }
   .ticket-imprimible, .ticket-imprimible * { visibility: visible; }
@@ -32,6 +40,14 @@ const ESTILOS = `
     margin: 0;
   }
   .no-imprimir { display: none !important; }
+  /* En la térmica (ZKP8016, 80 mm) se usa el logo en blanco y negro puro */
+  .ticket-imprimible .ticket-logo-pantalla { display: none; }
+  .ticket-imprimible .ticket-logo-termica {
+    display: block;
+    image-rendering: pixelated;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
 `;
 
@@ -92,6 +108,8 @@ export default function Ticket({ venta, fecha, factura = null, onCerrar }) {
         <style>{ESTILOS}</style>
 
         <div className="ticket-imprimible">
+          <img className="ticket-logo ticket-logo-pantalla" src="/logo-ticket.jpg" alt={negocio.nombre} />
+          <img className="ticket-logo ticket-logo-termica" src="/logo-ticket-termica.png" alt="" />
           <div className="centro"><strong>{negocio.nombre}</strong></div>
           {negocio.direccion && <div className="centro">{negocio.direccion}</div>}
           {negocio.cedulaJuridica && <div className="centro">Céd. jur.: {negocio.cedulaJuridica}</div>}
