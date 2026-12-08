@@ -1,4 +1,4 @@
-import { METODOS_PAGO } from "../lib/constants.js";
+import { METODOS_PAGO, TARIFA_IVA } from "../lib/constants.js";
 import { ESTADOS_FACTURA, TIPOS_CEDULA } from "../lib/facturacion.js";
 import { colones, enlaceCorreo } from "../lib/format.js";
 import { useNegocio } from "../lib/negocio.js";
@@ -66,6 +66,13 @@ export function subtotalItem(item) {
   return Math.round((Number(item.precio) || 0) * (Number(item.cantidad) || 0));
 }
 
+// Todos los precios ya incluyen el IVA (13%): se desglosa a partir del total
+export function desgloseIva(total) {
+  const conIva = Math.round(Number(total) || 0);
+  const subtotal = Math.round(conIva / (1 + TARIFA_IVA.porcentaje / 100));
+  return { subtotal, iva: conIva - subtotal };
+}
+
 const nombreTipoCedula = (id) => TIPOS_CEDULA.find((t) => t.id === id)?.label || "";
 
 function tituloComprobante(factura, venta) {
@@ -87,7 +94,14 @@ function textoTicket({ negocio, venta, fecha, factura }) {
   for (const i of venta.items || []) {
     lineas.push(`${textoCantidad(i)} x ${i.nombre}  ${colones(subtotalItem(i))}`);
   }
-  lineas.push("", `TOTAL: ${colones(venta.total)}`);
+  const { subtotal, iva } = desgloseIva(venta.total);
+  lineas.push(
+    "",
+    `Subtotal sin IVA: ${colones(subtotal)}`,
+    `IVA ${TARIFA_IVA.porcentaje}%: ${colones(iva)}`,
+    `TOTAL: ${colones(venta.total)}`,
+    `Precios incluyen IVA ${TARIFA_IVA.porcentaje}%`
+  );
   for (const p of venta.pagos || []) lineas.push(`${nombreMetodo(p.metodo)}: ${colones(p.monto)}`);
   if (venta.recibido) lineas.push(`Recibido: ${colones(venta.recibido)}`, `Vuelto: ${colones(venta.vuelto)}`);
   lineas.push("", negocio.leyenda);
@@ -100,6 +114,7 @@ export default function Ticket({ venta, fecha, factura = null, onCerrar }) {
   const negocio = useNegocio();
   const items = venta.items || [];
   const correo = enlaceCorreo(`Comprobante ${negocio.nombre}`, textoTicket({ negocio, venta, fecha, factura }));
+  const { subtotal, iva } = desgloseIva(venta.total);
   const estadoTexto = factura ? ESTADOS_FACTURA[factura.estado] || factura.estado : "";
 
   return (
@@ -160,6 +175,14 @@ export default function Ticket({ venta, fecha, factura = null, onCerrar }) {
           <table>
             <tbody>
               <tr>
+                <td>Subtotal sin IVA</td>
+                <td className="r">{colones(subtotal)}</td>
+              </tr>
+              <tr>
+                <td>IVA {TARIFA_IVA.porcentaje}%</td>
+                <td className="r">{colones(iva)}</td>
+              </tr>
+              <tr>
                 <td><strong>TOTAL</strong></td>
                 <td className="r"><strong>{colones(venta.total)}</strong></td>
               </tr>
@@ -186,6 +209,7 @@ export default function Ticket({ venta, fecha, factura = null, onCerrar }) {
 
           <hr />
 
+          <div className="centro detalle">Precios incluyen IVA {TARIFA_IVA.porcentaje}%</div>
           <div className="centro">{negocio.leyenda}</div>
           {!factura && <div className="centro detalle">Comprobante de venta · no es factura electrónica</div>}
         </div>
