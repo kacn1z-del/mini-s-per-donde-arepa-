@@ -205,6 +205,7 @@ export const CATALOGO_BASE = [
       "Helado paleta",
       "Helado cono",
       { nombre: "ChaRo Helado Arroz con Leche 500g", codigoBarras: "7443002249610" },
+      { nombre: "Sensación Helado Amor de Mango 500g", codigoBarras: "7441134017688" },
     ],
   },
   {
@@ -359,7 +360,7 @@ export const CATALOGO_BASE = [
       "Margarina barra 115g",
       "Yogurt líquido 200ml",
       "Yogurt líquido 750ml",
-      { nombre: "Dos Pinos Bio Delactomy Yogurt Fresa sin lactosa 0% azúcar añadido", codigoBarras: "7441001620485" },
+      { nombre: "Dos Pinos Bio Delactomy Yogurt Fresa 750ml sin lactosa 0% azúcar añadido", codigoBarras: "7441001620485" },
       "Huevos unidad",
       "Huevos cartón 15",
       "Huevos cartón 30",
