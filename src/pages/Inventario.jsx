@@ -668,6 +668,19 @@ export default function Inventario({ staff }) {
       )}
 
       <div className="card">
+        <h3 style={{ marginTop: 0 }}>Inventario estándar</h3>
+        <p>
+          Carga una lista base de minisúper, licorera y verdulería (cervezas, licores, bebidas, abarrotes,
+          limpieza, verduras, frutas y snacks). Entran sin stock, con el código de barras y el precio
+          cuando se conocen. No se repiten los que ya existen; a esos solo les completa el precio o el
+          código si los tienen vacíos. Se puede tocar las veces que quiera.
+        </p>
+        <button className="btn bloque" disabled={cargandoBase || !productosQ.datos} onClick={cargarCatalogoBase}>
+          {cargandoBase ? "Cargando productos..." : "Cargar inventario estándar"}
+        </button>
+      </div>
+
+      <div className="card">
         <div className="item-linea">
           <h3 style={{ marginTop: 0 }}>Existencias ({visibles.length})</h3>
           <button className="btn" onClick={() => productosQ.recargarTodo()}>Actualizar lista</button>
@@ -706,18 +719,6 @@ export default function Inventario({ staff }) {
         )}
       </div>
 
-      <div className="card">
-        <h3 style={{ marginTop: 0 }}>Inventario estándar</h3>
-        <p>
-          Carga una lista base de minisúper, licorera y verdulería (cervezas, licores, bebidas, abarrotes,
-          limpieza, verduras, frutas y snacks). Entran sin stock, con el código de barras y el precio
-          cuando se conocen. No se repiten los que ya existen; a esos solo les completa el precio o el
-          código si los tienen vacíos. Se puede tocar las veces que quiera.
-        </p>
-        <button className="btn bloque" disabled={cargandoBase || !productosQ.datos} onClick={cargarCatalogoBase}>
-          {cargandoBase ? "Cargando productos..." : "Cargar inventario estándar"}
-        </button>
-      </div>
 
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Últimos movimientos</h3>
