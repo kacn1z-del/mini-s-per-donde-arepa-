@@ -204,9 +204,9 @@ export const CATALOGO_BASE = [
       "Gomitas bolsa",
       "Helado paleta",
       "Helado cono",
-      { nombre: "ChaRo Helado Arroz con Leche 500g", codigoBarras: "7443002249610" },
-      { nombre: "Sensación Helado Amor de Mango 500g", codigoBarras: "7441134017688" },
-      { nombre: "Hawai Helado Combinado Vainilla-Fresa-Limón 440g", codigoBarras: "7441134016926" },
+      { nombre: "ChaRo Helado Arroz con Leche 500g", codigoBarras: "7443002249610", precio: 3500 },
+      { nombre: "Sensación Helado Amor de Mango 500g", codigoBarras: "7441134017688", precio: 2000 },
+      { nombre: "Hawai Helado Combinado Vainilla-Fresa-Limón 440g", codigoBarras: "7441134016926", precio: 2000 },
     ],
   },
   {
