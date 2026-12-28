@@ -258,16 +258,22 @@ export default function Inventario({ staff }) {
   async function cargarCatalogoBase() {
     limpiarAvisos();
     const existentes = new Set((productosQ.datos || []).map((p) => normalizar(p.nombre)));
+    const codigos = new Set((productosQ.datos || []).map((p) => String(p.codigoBarras || "").trim()).filter(Boolean));
     const faltantes = [];
     for (const grupo of CATALOGO_BASE) {
-      for (const nombre of grupo.productos) {
+      for (const item of grupo.productos) {
+        const nombre = typeof item === "string" ? item : item.nombre;
+        const codigoBarras = typeof item === "string" ? "" : String(item.codigoBarras || "").trim();
         if (existentes.has(normalizar(nombre))) continue;
+        if (codigoBarras && codigos.has(codigoBarras)) continue;
         existentes.add(normalizar(nombre));
-        faltantes.push({ nombre, categoria: grupo.categoria, unidad: grupo.unidad });
+        if (codigoBarras) codigos.add(codigoBarras);
+        faltantes.push({ nombre, codigoBarras, categoria: grupo.categoria, unidad: grupo.unidad });
       }
     }
     if (faltantes.length === 0) return setMensaje("El inventario estándar ya está cargado.");
-    if (!confirm(`Se van a crear ${faltantes.length} productos sin precio, sin stock y sin código de barras. ¿Continuar?`)) {
+    const conCodigo = faltantes.filter((p) => p.codigoBarras).length;
+    if (!confirm(`Se van a crear ${faltantes.length} productos sin precio y sin stock (${conCodigo} ya traen código de barras). ¿Continuar?`)) {
       return;
     }
 
@@ -288,7 +294,7 @@ export default function Inventario({ staff }) {
               cabys: "",
               tarifaCodigo: "08",
               color: COLORES_PRODUCTO[0],
-              codigoBarras: "",
+              codigoBarras: p.codigoBarras,
               stockActual: 0,
               stockMinimo: 0,
               controlaStock: true,
@@ -300,7 +306,7 @@ export default function Inventario({ staff }) {
         );
         creados += lote.length;
       }
-      setMensaje(`Se cargaron ${creados} productos. Falta ponerles precio, stock y código de barras.`);
+      setMensaje(`Se cargaron ${creados} productos. Falta ponerles precio y stock.`);
     } catch (e) {
       setError(`Se cargaron ${creados} de ${faltantes.length} y se detuvo: ${e.message}`);
     } finally {
