@@ -360,7 +360,7 @@ export const CATALOGO_BASE = [
       "Margarina barra 115g",
       "Yogurt líquido 200ml",
       "Yogurt líquido 750ml",
-      { nombre: "Dos Pinos Bio Delactomy Yogurt Fresa 750ml sin lactosa 0% azúcar añadido", codigoBarras: "7441001620485" },
+      { nombre: "Dos Pinos Bio Delactomy Yogurt Fresa 750ml sin lactosa 0% azúcar añadido", codigoBarras: "7441001620485", precio: 2300 },
       "Huevos unidad",
       "Huevos cartón 15",
       "Huevos cartón 30",
