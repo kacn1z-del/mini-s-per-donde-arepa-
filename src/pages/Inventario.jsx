@@ -257,23 +257,41 @@ export default function Inventario({ staff }) {
   // Crea los productos del inventario estándar que todavía no existen (compara por nombre)
   async function cargarCatalogoBase() {
     limpiarAvisos();
-    const existentes = new Set((productosQ.datos || []).map((p) => normalizar(p.nombre)));
-    const codigos = new Set((productosQ.datos || []).map((p) => String(p.codigoBarras || "").trim()).filter(Boolean));
+    const actuales = productosQ.datos || [];
+    const porNombre = new Map(actuales.map((p) => [normalizar(p.nombre), p]));
+    const porCodigo = new Map(
+      actuales.filter((p) => String(p.codigoBarras || "").trim()).map((p) => [String(p.codigoBarras).trim(), p])
+    );
     const faltantes = [];
+    const completar = []; // productos ya creados a los que les falta precio o código
     for (const grupo of CATALOGO_BASE) {
       for (const item of grupo.productos) {
         const nombre = typeof item === "string" ? item : item.nombre;
         const codigoBarras = typeof item === "string" ? "" : String(item.codigoBarras || "").trim();
-        if (existentes.has(normalizar(nombre))) continue;
-        if (codigoBarras && codigos.has(codigoBarras)) continue;
-        existentes.add(normalizar(nombre));
-        if (codigoBarras) codigos.add(codigoBarras);
-        faltantes.push({ nombre, codigoBarras, categoria: grupo.categoria, unidad: grupo.unidad });
+        const precio = typeof item === "string" ? 0 : numero(item.precio);
+        const existente = porNombre.get(normalizar(nombre)) || (codigoBarras && porCodigo.get(codigoBarras));
+        if (existente) {
+          const cambios = {};
+          if (precio > 0 && !numero(existente.precio)) cambios.precio = precio;
+          if (codigoBarras && !String(existente.codigoBarras || "").trim() && !porCodigo.has(codigoBarras)) {
+            cambios.codigoBarras = codigoBarras;
+            porCodigo.set(codigoBarras, existente);
+          }
+          if (Object.keys(cambios).length) completar.push({ id: existente.id, cambios });
+          continue;
+        }
+        const nuevo = { nombre, codigoBarras, precio, categoria: grupo.categoria, unidad: grupo.unidad };
+        porNombre.set(normalizar(nombre), nuevo);
+        if (codigoBarras) porCodigo.set(codigoBarras, nuevo);
+        faltantes.push(nuevo);
       }
     }
-    if (faltantes.length === 0) return setMensaje("El inventario estándar ya está cargado.");
-    const conCodigo = faltantes.filter((p) => p.codigoBarras).length;
-    if (!confirm(`Se van a crear ${faltantes.length} productos sin precio y sin stock (${conCodigo} ya traen código de barras). ¿Continuar?`)) {
+    if (faltantes.length === 0 && completar.length === 0) return setMensaje("El inventario estándar ya está cargado.");
+    const conPrecio = faltantes.filter((p) => p.precio > 0).length;
+    const partes = [];
+    if (faltantes.length) partes.push(`crear ${faltantes.length} productos sin stock (${conPrecio} con precio de etiqueta)`);
+    if (completar.length) partes.push(`ponerle precio o código a ${completar.length} productos que estaban en ₡0 o sin código`);
+    if (!confirm(`Se va a ${partes.join(" y ")}. ¿Continuar?`)) {
       return;
     }
 
@@ -287,7 +305,7 @@ export default function Inventario({ staff }) {
             crear("productos", nuevoIdDoc(), {
               nombre: p.nombre,
               categoria: p.categoria,
-              precio: 0,
+              precio: p.precio,
               tipo: TIPO_PRODUCTO.VENTA,
               posicion: i + idx + 1,
               unidad: p.unidad,
@@ -306,7 +324,16 @@ export default function Inventario({ staff }) {
         );
         creados += lote.length;
       }
-      setMensaje(`Se cargaron ${creados} productos. Falta ponerles precio y stock.`);
+      for (let i = 0; i < completar.length; i += LOTE) {
+        await confirmar(
+          completar.slice(i, i + LOTE).map((c) => actualizar("productos", c.id, { ...c.cambios, actualizadoEn: ahora() }))
+        );
+      }
+      setMensaje(
+        `Se cargaron ${creados} productos` +
+          (completar.length ? ` y se completaron ${completar.length}` : "") +
+          ". Revisá los que quedaron en ₡0 y poneles stock."
+      );
     } catch (e) {
       setError(`Se cargaron ${creados} de ${faltantes.length} y se detuvo: ${e.message}`);
     } finally {
