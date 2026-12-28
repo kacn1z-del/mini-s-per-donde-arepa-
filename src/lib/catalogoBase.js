@@ -110,7 +110,7 @@ export const CATALOGO_BASE = [
       "Coca-Cola 2.5L",
       "Coca-Cola 3L",
       "Coca-Cola Sin Azúcar 600ml",
-      { nombre: "Coca-Cola Sin Azúcar 3L", codigoBarras: "7441003502871" },
+      { nombre: "Coca-Cola Sin Azúcar 3L", codigoBarras: "7441003502871", precio: 1800 },
       "Fanta Naranja 600ml",
       "Fanta Kolita 600ml",
       "Fanta Naranja 2.5L",
