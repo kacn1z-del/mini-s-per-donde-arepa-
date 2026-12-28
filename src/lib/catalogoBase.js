@@ -253,7 +253,7 @@ export const CATALOGO_BASE = [
       { nombre: "Tosty Jalapeñas 25g", codigoBarras: "7441000729554" },
       { nombre: "Tosty Bravos Re-Fill Picante 25g", codigoBarras: "7441000711955" },
       { nombre: "Tosty Bravos Re-Fill Pizza 25g", codigoBarras: "7441000714260" },
-      { nombre: "Tosty Quesitos bolsa morada", codigoBarras: "7441000703943" },
+      { nombre: "Tosty Quesitos 116g bolsa morada", codigoBarras: "7441000703943" },
       { nombre: "Tosty Bravos Re-Fill Fajita BBQ 25g", codigoBarras: "7441000711962", precio: 150 },
       { nombre: "Tosty Mix 300g", codigoBarras: "7441000711986", precio: 2250 },
       { nombre: "Tosty Bravos Chile Jalapeño 150g", codigoBarras: "7441000724504", precio: 900 },
