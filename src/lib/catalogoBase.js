@@ -279,7 +279,7 @@ export const CATALOGO_BASE = [
       { nombre: "Kitty Palitos sabor queso", codigoBarras: "7441107100331" },
       { nombre: "Jacks Barra energética frutal", codigoBarras: "7441001002373" },
       { nombre: "Jacks Barra energética naranja", codigoBarras: "" },
-      { nombre: "Confite envoltura morada (por nombrar)", codigoBarras: "7441163410757" },
+      { nombre: "Pozuelo Chiky Chips galleta", codigoBarras: "7441163410757" },
       { nombre: "Galeón caja chocolates Felices Fiestas", codigoBarras: "1100202300003" },
     ],
   },
