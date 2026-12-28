@@ -204,6 +204,7 @@ export const CATALOGO_BASE = [
       "Gomitas bolsa",
       "Helado paleta",
       "Helado cono",
+      { nombre: "ChaRo Helado Arroz con Leche 500g", codigoBarras: "7443002249610" },
     ],
   },
   {
