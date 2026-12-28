@@ -249,7 +249,7 @@ export const CATALOGO_BASE = [
       { nombre: "Rumba Patacones Jalapeño 150g", codigoBarras: "7441000727642", precio: 1600 },
       { nombre: "Rumba Redonditas bolsa mediana", codigoBarras: "7441000710583", precio: 1050 },
       { nombre: "Tosty Bravos Re-Fill Chile Jalapeño 25g", codigoBarras: "7441000711443" },
-      { nombre: "Tosty Queso Fogoso 25g", codigoBarras: "7441000723637", precio: 150 },
+      { nombre: "Tosty Tostitos Queso Fogoso 25g", codigoBarras: "7441000723637", precio: 150 },
       { nombre: "Tosty Jalapeñas 25g", codigoBarras: "7441000729554" },
       { nombre: "Tosty Bravos Re-Fill Picante 25g", codigoBarras: "7441000711955" },
       { nombre: "Tosty Bravos Re-Fill Pizza 25g", codigoBarras: "7441000714260" },
