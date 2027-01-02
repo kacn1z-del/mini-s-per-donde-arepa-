@@ -112,14 +112,21 @@ export default function App() {
   useEffect(() => onAuthStateChanged(auth, setUser), []);
 
   const uid = user?.uid;
+  // Con el perfil ya leído se revisa cada 5 minutos: cada 30 segundos gastaba casi un tercio
+  // de las lecturas del día. Si la lectura falla, se reintenta cada 30 segundos.
+  const [perfilLeido, setPerfilLeido] = useState(false);
   const perfilQ = usePolling(
     async () => {
-      if (!uid) return null;
+      if (!uid) {
+        setPerfilLeido(false);
+        return null;
+      }
       const datos = await leerDoc("staff", uid);
+      setPerfilLeido(true);
       return { existe: !!datos, datos };
     },
-    [uid],
-    30000
+    [uid, perfilLeido],
+    perfilLeido ? 5 * 60 * 1000 : 30000
   );
 
   if (user === undefined) {
